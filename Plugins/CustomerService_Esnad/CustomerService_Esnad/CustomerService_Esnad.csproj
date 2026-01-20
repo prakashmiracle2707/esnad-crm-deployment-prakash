@@ -140,21 +140,40 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AppendLicenseNumbersPlugin.cs" />
-    <Compile Include="CaseOnForwardedEmail.cs" />
+    <Compile Include="ApprovalAndFowardinglevel2.cs" />
+    <Compile Include="SyncContactCompanyToIncidents .cs" />
     <Compile Include="ContactToCaseFieldMapperAsync.cs" />
-    <Compile Include="Email-to-case%28no-reply%29.cs" />
+    <Compile Include="ApprovalAndFowardinglevel1.cs" />
+    <Compile Include="ApprovalAndFowardinglevel3.cs" />
+    <Compile Include="EmailtoCRMOfficerOnProcessingStage.cs" />
+    <Compile Include="IServiceFactory.cs" />
     <Compile Include="MoveBpfToApprovalStage.cs" />
     <Compile Include="MoveCaseBpfToProcessing.cs" />
+    <Compile Include="MoveTicketClosurestage.cs" />
     <Compile Include="NotifySpecializedAdminsPlugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ResolveIncidentRequest.cs" />
     <Compile Include="SendCaseReplyNotification.cs" />
+    <Compile Include="SendEmailNotificationToCRMOfficer.cs" />
     <Compile Include="SendEmailToCustomerServiceTeam.cs" />
+    <Compile Include="SendNotificationtoCSTeamOnProcessingStage.cs" />
+    <Compile Include="SendWarningtoCurrentResponsibleEmployee.cs" />
     <Compile Include="SetBPFActiveStage.cs" />
-    <Compile Include="SLALeval1.cs" />
-    <Compile Include="SLALevel2.cs" />
-    <Compile Include="SLALevel3.cs" />
+    <Compile Include="Processing-Leval1.cs" />
+    <Compile Include="Processing-Level2.cs" />
+    <Compile Include="Processing-Level3.cs" />
     <Compile Include="ResolveCasePlugin.cs" />
+    <Compile Include="Processing-Level4.cs" />
+    <Compile Include="SmsOnCaseClosureState.cs" />
+    <Compile Include="SmsOnCaseMilestones1.cs" />
+    <Compile Include="SmsOnCaseMilestones.cs" />
+    <Compile Include="SMSOnTicketClosure.cs" />
+    <Compile Include="SmsOnVisitorCreate.cs" />
+    <Compile Include="TicketCloseEmailToCustomer.cs" />
+    <Compile Include="TrackStageDuration.cs" />
+    <Compile Include="VerificationLevel1.cs" />
+    <Compile Include="VerificationLevel2 .cs" />
+    <Compile Include="VerificationLevel3.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />

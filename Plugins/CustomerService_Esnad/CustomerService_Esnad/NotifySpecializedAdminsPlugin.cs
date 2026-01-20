@@ -6,6 +6,7 @@ using Microsoft.Xrm.Sdk.Query;
 
  public class NotifySpecializedAdminsPlugin : IPlugin
 {
+    //use for other team assignment notification
         public void Execute(IServiceProvider serviceProvider)
         {
             var context = (IPluginExecutionContext)serviceProvider.GetService(typeof(IPluginExecutionContext));
@@ -18,17 +19,21 @@ using Microsoft.Xrm.Sdk.Query;
             try
             {
                 // Input validation
-                if (!context.InputParameters.Contains("CaseId") || !(context.InputParameters["CaseId"] is EntityReference caseRef))
+                EntityReference caseRef;
+                if (context.InputParameters.Contains("CaseId") && context.InputParameters["CaseId"] is EntityReference)
                 {
-                    tracing.Trace("CaseId parameter missing or invalid.");
-                    return;
+                    caseRef = (EntityReference)context.InputParameters["CaseId"];
+                }
+                else
+                {
+                    caseRef = new EntityReference(context.PrimaryEntityName, context.PrimaryEntityId);
                 }
 
                 // Retrieve Case
                 Entity caseEntity;
                 try
                 {
-                    caseEntity = service.Retrieve("incident", caseRef.Id, new ColumnSet("ownerid", "title"));
+                    caseEntity = service.Retrieve("incident", caseRef.Id, new ColumnSet("ownerid", "title", "prioritycode"));
                 }
                 catch (Exception ex)
                 {
@@ -43,7 +48,17 @@ using Microsoft.Xrm.Sdk.Query;
                 }
 
                 string caseTitle = caseEntity.GetAttributeValue<string>("title") ?? "(No Title)";
-                var ownerRef = caseEntity.GetAttributeValue<EntityReference>("ownerid");
+            var priorityOption = caseEntity.GetAttributeValue<OptionSetValue>("prioritycode");
+            if (priorityOption != null)
+            {
+                int priorityValue = priorityOption.Value;
+            }
+            string priorityLabel = null;
+            if (caseEntity.FormattedValues.Contains("prioritycode"))
+            {
+                priorityLabel = caseEntity.FormattedValues["prioritycode"];
+            }
+            var ownerRef = caseEntity.GetAttributeValue<EntityReference>("ownerid");
                 var userIds = new HashSet<Guid>();
 
                 if (ownerRef.LogicalName == "team")
@@ -99,7 +114,7 @@ using Microsoft.Xrm.Sdk.Query;
 
             string OrgURL = GetOrgURL(service);
             //string caseUrl = $"https://d365.crm-esnad.com/main.aspx?appid=0d3f8ee3-bd6f-4d2a-8205-8b8d5021b809&pagetype=entityrecord&etn=incident&id={caseRef.Id}";
-            string imageUrl = "http://d365.crm-esnad.com/"; // Use HTTPS if possible
+            string imageUrl = "https://feedback-dev.crm-esnad.com/Esnad-Logo.jpg"; // Use HTTPS if possible
             string caseUrl = $"{OrgURL}{caseRef.Id}";  // Concatenate the OrgURL and Case Id
             string caseTitleHtml = $"<a href='{caseUrl}' style='color:#0078d4; font-weight:bold;'>{caseTitle}</a>";
 
@@ -107,10 +122,15 @@ using Microsoft.Xrm.Sdk.Query;
             string emailBody = $@"
                     <html>
                       <body>
+                     
+                       <p>تم اسناد تذكرة جديدة رقم {caseTitleHtml} في حسابكم.</p>
+                        <p>أولوية المعالجة : {priorityLabel}</p>
+                        <p>يرجى اعتماد التذكرة وفقًا لاتفاقية مستوى الخدمة (SLA) المعتمدة.</p>
+                        <p>A new ticket  {caseTitleHtml} has been assigned to your account.</p>
+                        <p>Ticket Priority Level : {priorityLabel}</p>
+                        <p>Kindly process the ticket in accordance with the approved Service Level Agreement (SLA).</p
+        
                         <p><img src='{imageUrl}' alt='CRM Logo' style='max-width: 200px;' /></p>
-                        <p>تم انشاء تذكرة جديدة رقم {caseTitleHtml}</p>
-                        <p>يرجى اعتماد التذكرة وفقاً لاتفاقية مستوى الخدمة</p>
-                        
                       </body>
                     </html>";
 
@@ -141,7 +161,7 @@ using Microsoft.Xrm.Sdk.Query;
             catch (Exception ex)
             {
                 tracing.Trace("NotifySpecializedAdminsPlugin error: " + ex.ToString());
-                throw new InvalidPluginExecutionException("Failed to notify Specialized Admin Staff.", ex);
+               // throw new InvalidPluginExecutionException("Failed to notify Specialized Admin Staff.", ex);
             }
         }
 
@@ -173,7 +193,7 @@ using Microsoft.Xrm.Sdk.Query;
         {
             try
             {
-                var fetchXml = $@"
+            var fetchXml = $@"
             <fetch>
               <entity name='systemuser'>
                 <attribute name='systemuserid'/>
@@ -186,15 +206,17 @@ using Microsoft.Xrm.Sdk.Query;
                     <condition attribute='teamid' operator='eq' value='{teamId}' />
                   </filter>
                 </link-entity>
-                <link-entity name='position' from='positionid' to='positionid' link-type='inner'>
-                  <filter>
-                    <condition attribute='name' operator='eq' value='Specialized Dept. Officer' />
-                  </filter>
+                <link-entity name='systemuserroles' from='systemuserid' to='systemuserid' link-type='inner'>
+                  <link-entity name='role' from='roleid' to='roleid' link-type='inner'>
+                    <filter>
+                      <condition attribute='name' operator='eq' value='Esnad: Specialized Dept. Officer' />
+                    </filter>
+                  </link-entity>
                 </link-entity>
               </entity>
             </fetch>";
 
-                var result = service.RetrieveMultiple(new FetchExpression(fetchXml));
+            var result = service.RetrieveMultiple(new FetchExpression(fetchXml));
                 tracing.Trace($"Found {result.Entities.Count} specialized admin users in team {teamId}");
                 return result.Entities.ToList();
             }
